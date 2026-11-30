@@ -254,9 +254,8 @@ impl<'list, T: Linked<Links<T>> + ?Sized> CursorMut<'list, T> {
     /// inserted at the front of the [`List`].
     pub fn insert_after(&mut self, element: T::Handle) {
         let node = T::into_ptr(element);
-        assert_ne!(
-            self.core.curr,
-            Some(node),
+        defmt::assert!(
+            self.core.curr != Some(node),
             "cannot insert a node after itself"
         );
         let next = self.core.next_link();
@@ -279,9 +278,8 @@ impl<'list, T: Linked<Links<T>> + ?Sized> CursorMut<'list, T> {
     /// inserted at the front of the [`List`].
     pub fn insert_before(&mut self, element: T::Handle) {
         let node = T::into_ptr(element);
-        assert_ne!(
-            self.core.curr,
-            Some(node),
+        defmt::assert!(
+            self.core.curr != Some(node),
             "cannot insert a node before itself"
         );
         let prev = self.core.prev_link();
