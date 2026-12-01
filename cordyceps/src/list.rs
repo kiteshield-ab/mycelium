@@ -492,12 +492,12 @@ impl<T: Linked<Links<T>> + ?Sized> List<T> {
         let head = match self.head {
             Some(head) => head,
             None => {
-                defmt::assert!(
+                assert!(
                     self.tail.is_none(),
                     "{}if the linked list's head is null, the tail must also be null",
                     name
                 );
-                defmt::assert_eq!(
+                assert_eq!(
                     self.len,
                     0,
                     "{}if a linked list's head is null, its length must be 0",
@@ -507,15 +507,15 @@ impl<T: Linked<Links<T>> + ?Sized> List<T> {
             }
         };
 
-        defmt::assert_ne!(
+        assert_ne!(
             self.len,
             0,
             "{}if a linked list's head is not null, its length must be greater than 0",
             name
         );
 
-        defmt::assert!(
-            self.tail != None,
+        assert!(
+            self.tail.is_some(),
             "{}if the linked list has a head, it must also have a tail",
             name
         );
@@ -529,19 +529,19 @@ impl<T: Linked<Links<T>> + ?Sized> List<T> {
         // This is equivalent to `core::ptr::addr_eq` but without having to bump
         // MSRV.
         if head.cast::<()>() == tail.cast::<()>() {
-            defmt::assert_eq!(
+            assert_eq!(
                 head_links,
                 tail_links,
                 "{}if the head and tail nodes are the same, their links must be the same",
                 name
             );
-            defmt::assert!(
-                head_links.next() == None,
+            assert!(
+                head_links.next().is_none(),
                 "{}if the linked list has only one node, it must not be linked",
                 name
             );
-            defmt::assert!(
-                head_links.prev() == None,
+            assert!(
+                head_links.prev().is_none(),
                 "{}if the linked list has only one node, it must not be linked",
                 name
             );
@@ -558,7 +558,7 @@ impl<T: Linked<Links<T>> + ?Sized> List<T> {
             actual_len += 1;
         }
 
-        defmt::assert_eq!(
+        assert_eq!(
             self.len,
             actual_len,
             "{}linked list's actual length did not match its `len` variable",
@@ -650,7 +650,7 @@ impl<T: Linked<Links<T>> + ?Sized> List<T> {
     /// [`Handle`]: crate::Linked::Handle
     pub fn push_back(&mut self, item: T::Handle) {
         let ptr = T::into_ptr(item);
-        defmt::assert_ne!(self.tail.map(NonNull::cast::<()>), Some(ptr.cast::<()>()));
+        assert_ne!(self.tail.map(NonNull::cast::<()>), Some(ptr.cast::<()>()));
         unsafe {
             T::links(ptr).as_mut().set_next(None);
             T::links(ptr).as_mut().set_prev(self.tail);
@@ -680,7 +680,7 @@ impl<T: Linked<Links<T>> + ?Sized> List<T> {
     pub fn push_front(&mut self, item: T::Handle) {
         let ptr = T::into_ptr(item);
         // tracing::trace!(?self, ?ptr, "push_front");
-        defmt::assert_ne!(self.head.map(NonNull::cast::<()>), Some(ptr.cast::<()>()));
+        assert_ne!(self.head.map(NonNull::cast::<()>), Some(ptr.cast::<()>()));
         unsafe {
             T::links(ptr).as_mut().set_next(self.head);
             T::links(ptr).as_mut().set_prev(None);
@@ -1259,7 +1259,7 @@ impl<T: ?Sized> Links<T> {
         T: Linked<Self>,
     {
         if ptr::eq(self, head) {
-            defmt::assert_eq!(
+            assert_eq!(
                 self.prev().map(NonNull::cast::<()>),
                 None,
                 "head node must not have a prev link; node={:#?}",
@@ -1268,7 +1268,7 @@ impl<T: ?Sized> Links<T> {
         }
 
         if ptr::eq(self, tail) {
-            defmt::assert_eq!(
+            assert_eq!(
                 self.next().map(NonNull::cast::<()>),
                 None,
                 "tail node must not have a next link; node={:#?}",
@@ -1276,7 +1276,7 @@ impl<T: ?Sized> Links<T> {
             );
         }
 
-        defmt::assert_ne!(
+        assert_ne!(
             self.next().map(NonNull::cast::<()>),
             self.prev().map(NonNull::cast::<()>),
             "node cannot be linked in a loop; node={:#?}",
@@ -1284,7 +1284,7 @@ impl<T: ?Sized> Links<T> {
         );
 
         if let Some(next) = self.next() {
-            defmt::assert_ne!(
+            assert_ne!(
                 unsafe { T::links(next) },
                 NonNull::from(self),
                 "node's next link cannot be to itself; node={:#?}",
@@ -1292,7 +1292,7 @@ impl<T: ?Sized> Links<T> {
             );
         }
         if let Some(prev) = self.prev() {
-            defmt::assert_ne!(
+            assert_ne!(
                 unsafe { T::links(prev) },
                 NonNull::from(self),
                 "node's prev link cannot be to itself; node={:#?}",
@@ -1318,6 +1318,7 @@ impl<T: ?Sized> fmt::Debug for Links<T> {
     }
 }
 
+#[cfg(feature = "defmt")]
 impl<T: ?Sized> defmt::Format for Links<T> {
     fn format(&self, f: defmt::Formatter<'_>) {
         defmt::write!(

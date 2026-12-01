@@ -17,6 +17,7 @@ rust-version = "1.61.0"
 default = []
 alloc = []
 std = ["alloc"]
+defmt = [ "dep:defmt" ]
 
 # Inhibits cache padding for the `CachePadded` struct used for many linked list pointers
 # When this feature is NOT enabled, the size will be determined based on target platform.
@@ -24,7 +25,7 @@ std = ["alloc"]
 no-cache-pad = []
 
 [dependencies]
-defmt = "1"
+defmt = { version = "1", optional = true }
 
 [dev-dependencies]
 proptest = "1"

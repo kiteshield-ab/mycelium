@@ -82,6 +82,8 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+mod fmt;
+
 #[macro_use]
 pub(crate) mod util;
 

@@ -56,7 +56,7 @@ mod has_cas_atomics {
         /// Returns a new exponential backoff with the provided max exponent.
         #[allow(dead_code)]
         pub(crate) fn with_max_exponent(max: u8) -> Self {
-            defmt::assert!(max <= Self::DEFAULT_MAX_EXPONENT);
+            assert!(max <= Self::DEFAULT_MAX_EXPONENT);
             Self { exp: 0, max }
         }
 
@@ -148,6 +148,7 @@ impl<T: fmt::Display> fmt::Display for FmtOption<'_, T> {
     }
 }
 
+#[cfg(feature = "defmt")]
 impl<T: defmt::Format> defmt::Format for FmtOption<'_, T> {
     fn format(&self, f: defmt::Formatter<'_>) {
         match self.opt {
